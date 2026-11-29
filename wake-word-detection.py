@@ -33,6 +33,7 @@ MODEL_PATH = (
 audio_queue = queue.Queue(maxsize=20)
 stop_event = threading.Event()
 overflow_count = 0
+queue_drop_count = 0
 
 
 # Load wake-word model
@@ -55,7 +56,8 @@ def audio_callback(indata, frames, time_info, status):
     try:
         audio_queue.put_nowait(indata[:, 0].copy())
     except queue.Full:
-        pass
+        global queue_drop_count
+        queue_drop_count += 1
 
 
 # Inference worker
@@ -160,6 +162,7 @@ def main():
         worker.join()
 
         print("Input overflows:", overflow_count)
+        print("Python queue drops:", queue_drop_count)
         print("Wake-word detection stopped.")
 
 
