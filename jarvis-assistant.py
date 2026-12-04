@@ -1,4 +1,5 @@
 from collections import deque
+import shutil
 import sounddevice as sd
 import numpy as np
 import queue
@@ -33,6 +34,43 @@ from config import (
     MODEL_PATH,
 )
 
+def validate_dependencies():
+    """Check required files and executables before starting Jarvis."""
+
+    required_files = {
+        "Wake-word model": MODEL_PATH,
+        "Whisper executable": WHISPER_CLI,
+        "Whisper model": WHISPER_MODEL,
+    }
+
+    missing_files = []
+
+    for name, path in required_files.items():
+        if not os.path.isfile(path):
+            missing_files.append(f"{name}: {path}")
+
+    required_commands = ["spd-say"]
+
+    missing_commands = [
+        command
+        for command in required_commands
+        if shutil.which(command) is None
+    ]
+
+    if missing_files or missing_commands:
+        print("\nJarvis startup failed: missing dependencies.")
+
+        for item in missing_files:
+            print(f"  Missing file: {item}")
+
+        for command in missing_commands:
+            print(f"  Missing command: {command}")
+
+        print("\nPlease install or configure the missing dependencies.")
+        return False
+
+    print("Dependency validation passed.")
+    return True
 
 # Shared resources
 audio_queue = queue.Queue(maxsize=20)
@@ -43,15 +81,24 @@ overflow_count = 0
 command_thread = None
 
 
+# Validate dependencies before loading the model
+
+if not validate_dependencies():
+    raise SystemExit(1)
+
 # Load wake-word model
+
 print("Loading Hey Jarvis model...")
 
-model = Model(
-    wakeword_model_paths=[MODEL_PATH]
-)
+try:
+    model = Model(
+        wakeword_model_paths=[MODEL_PATH]
+    )
+except Exception as error:
+    print(f"Failed to load wake-word model: {error}")
+    raise SystemExit(1)
 
 print("Wake-word model loaded!")
-
 
 
 def respond_to_command(command):
