@@ -1,4 +1,5 @@
 from collections import deque
+import logging
 import shutil
 import sounddevice as sd
 import numpy as np
@@ -34,6 +35,15 @@ from config import (
     MODEL_PATH,
 )
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+
+logger = logging.getLogger(__name__)
+
+
 def validate_dependencies():
     """Check required files and executables before starting Jarvis."""
 
@@ -58,18 +68,18 @@ def validate_dependencies():
     ]
 
     if missing_files or missing_commands:
-        print("\nJarvis startup failed: missing dependencies.")
+        logger.error("Jarvis startup failed: missing dependencies.")
 
         for item in missing_files:
-            print(f"  Missing file: {item}")
+            logger.error("Missing file: %s", item)
 
         for command in missing_commands:
-            print(f"  Missing command: {command}")
+            logger.error("Missing command: %s", command)
 
-        print("\nPlease install or configure the missing dependencies.")
+        logger.error("Please install or configure the missing dependencies.")
         return False
 
-    print("Dependency validation passed.")
+    logger.info("Dependency validation passed.")
     return True
 
 # Shared resources
@@ -88,17 +98,17 @@ if not validate_dependencies():
 
 # Load wake-word model
 
-print("Loading Hey Jarvis model...")
+logger.info("Loading Hey Jarvis model...")
 
 try:
     model = Model(
         wakeword_model_paths=[MODEL_PATH]
     )
 except Exception as error:
-    print(f"Failed to load wake-word model: {error}")
+    logger.exception("Failed to load wake-word model.")
     raise SystemExit(1)
 
-print("Wake-word model loaded!")
+logger.info("Wake-word model loaded!")
 
 
 def respond_to_command(command):
@@ -174,7 +184,7 @@ def transcribe_command():
 
                 if overflowed:
                     overflow_count += 1
-
+                    logger.warning("Audio input overflow detected.")
                 audio = audio.flatten()
                 if not speech_started:
                     pre_roll.append(audio.copy())
@@ -245,8 +255,8 @@ def transcribe_command():
             timeout=30
         )
 
-        if result.returncode == 0:
 
+        if result.returncode == 0:
             transcript = result.stdout.strip()
 
             print("\nYou said:")
@@ -257,22 +267,20 @@ def transcribe_command():
             if normalized and normalized != "[blank_audio]":
                 respond_to_command(transcript)
             else:
-                print("Jarvis: I didn't hear a clear command.")
+                logger.warning("No clear command detected in transcription.")
 
         else:
+            logger.error(
+                "Whisper failed with exit code %s: %s",
+                result.returncode,
+                result.stderr.strip(),
+            )
 
-            print("Whisper error:")
-            print(result.stderr)
-
-    except Exception as error:
-
-        print("Command processing error:", error)
-
+    except Exception:
+        logger.exception("Command processing failed.")
     finally:
-
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
-
         listening_for_command.clear()
         print("\nJarvis: Say Hey Jarvis to speak again.")
 
@@ -431,9 +439,8 @@ def main():
 
         worker.join()
 
-        print("Input overflows:", overflow_count)
-        print("Jarvis stopped.")
-
+        logger.info("Total input overflows: %d", overflow_count)
+        logger.info("Jarvis stopped.")
 
 if __name__ == "__main__":
     main()
