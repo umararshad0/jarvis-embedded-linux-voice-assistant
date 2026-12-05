@@ -1,12 +1,20 @@
-# Jarvis – Embedded Linux Voice Assistant
+# Jarvis — Embedded Linux Voice Assistant
 
-A Python-based voice assistant designed for embedded Linux, combining local wake-word detection, speech recognition, command processing, and spoken responses.
+A Python-based voice assistant designed for embedded Linux environments, integrating local wake-word detection, microphone capture, speech recognition, command processing, and text-to-speech output.
 
-## Problem & Solution
+## Problem Statement
 
-- **Problem:** Embedded Linux voice assistants require reliable coordination between microphone capture, wake-word detection, speech recognition, and audio playback.
-- **Approach:** Jarvis combines OpenWakeWord, SoundDevice, Whisper.cpp, and Speech Dispatcher to create a local voice interaction pipeline.
-- **Outcome:** The assistant detects its wake word, records spoken commands, transcribes speech, generates responses, and plays them through the audio output device.
+Building a voice assistant for embedded Linux requires coordinating several independent components, including microphone input, audio processing, wake-word detection, speech recognition, command interpretation, and audio playback.
+
+These components must work together reliably despite differences in audio devices, sample rates, processing requirements, and Linux audio backends.
+
+## Solution
+
+Jarvis implements a modular voice interaction pipeline using OpenWakeWord, SoundDevice, Whisper.cpp, and Speech Dispatcher.
+
+The application continuously monitors microphone input for its activation phrase. When "Hey Jarvis" is detected, it records the user's command, processes the audio, transcribes the speech, routes the recognized text to the response handler, and generates a spoken response.
+
+The implementation separates configuration, command handling, and the main audio workflow to keep the application maintainable and easier to extend.
 
 ## Architecture
 
@@ -27,39 +35,62 @@ flowchart TD
     TTS --> Audio[PipeWire / ALSA]
     Audio --> Speaker[Speaker]
 ```
-### Architecture Notes
 
-- **Audio capture:** SoundDevice captures microphone input.
-- **Wake-word detection:** OpenWakeWord listens for the Hey Jarvis activation phrase.
-- **Speech processing:** Audio is recorded, processed, and transcribed using Whisper.cpp.
-- **Command handling:** `responses.py` interprets recognized commands.
-- **Voice output:** Speech Dispatcher and eSpeak NG generate spoken responses.
+### Architecture Components
 
-The application uses separate configuration and response modules to keep its main workflow organized.
+| Component | Responsibility |
+|---|---|
+| SoundDevice / PortAudio | Captures microphone audio |
+| Audio processing | Resamples audio from 44.1 kHz to 16 kHz |
+| OpenWakeWord | Detects the "Hey Jarvis" activation phrase |
+| Command recording | Captures the user's spoken command |
+| Silence detection | Determines when command recording should stop |
+| Whisper.cpp | Converts recorded speech into text |
+| Command router | Passes recognized text to the response handler |
+| `responses.py` | Interprets commands and generates responses |
+| Speech Dispatcher / eSpeak NG | Converts response text into speech |
+| PipeWire / ALSA | Provides the Linux audio output path |
 
 ## Features
 
-- Local Hey Jarvis wake-word detection.
-- Microphone capture using SoundDevice.
+### Voice Activation and Audio Capture
+
+- Local "Hey Jarvis" wake-word detection.
+- Microphone capture through SoundDevice and PortAudio.
 - Audio resampling from 44.1 kHz to 16 kHz.
 - Voice activity and silence detection.
 - Command recording with pre-roll audio.
-- Speech recognition using Whisper.cpp.
-- Centralized application configuration.
-- Separate command response handling.
-- Spoken responses using Speech Dispatcher and eSpeak NG.
-- Time and date responses.
 - Audio callback overflow monitoring.
 - Audio queue-drop diagnostics.
+
+### Speech Recognition
+
+- Whisper.cpp integration for speech-to-text processing.
+- Temporary WAV audio generation.
+- Recognized text passed to the command-processing module.
+
+### Command Processing and Voice Output
+
+- Centralized command response handling.
+- Separate response module.
+- Time and date responses.
+- Spoken output through Speech Dispatcher and eSpeak NG.
+- Repeated voice interaction cycles.
+
+### Configuration and Testing
+
+- Centralized application configuration.
+- Configurable audio devices and sample rates.
+- Configurable Whisper.cpp executable and model paths.
 - Automated configuration and response tests.
 
-## Technologies
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python 3.13 | Application logic |
-| Debian 13 ARM64 | Target Linux environment |
-| OpenWakeWord | Wake-word detection |
+| Debian 13 ARM64 | Development and testing environment |
+| OpenWakeWord | Local wake-word detection |
 | Whisper.cpp | Speech recognition |
 | SoundDevice | Microphone capture |
 | PortAudio | Audio input interface |
@@ -67,7 +98,7 @@ The application uses separate configuration and response modules to keep its mai
 | SciPy | Audio resampling |
 | Speech Dispatcher | Text-to-speech interface |
 | eSpeak NG | Speech synthesis |
-| PipeWire | Audio server |
+| PipeWire | Linux audio server |
 | ALSA | Linux audio interface |
 | pytest | Automated testing |
 
@@ -87,60 +118,89 @@ jarvis-embedded-linux-voice-assistant/
 └── .gitignore
 ```
 
-### Main Modules
+### Application Modules
 
-- **jarvis-assistant.py:** Main assistant application, microphone capture, wake-word detection, recording, and transcription workflow.
-- **config.py:** Central configuration for audio, recording, Whisper.cpp, and OpenWakeWord.
-- **responses.py:** Handles recognized commands and generates spoken responses.
-- **wake-word-detection.py:** Standalone wake-word detection script.
-- **voice-detection-working.py:** Standalone voice activity detection test.
-- **tests/:** Automated tests for configuration and command response handling.
+**`jarvis-assistant.py`**
+
+Main application entry point. Coordinates microphone capture, wake-word detection, command recording, audio processing, and Whisper.cpp transcription.
+
+**`config.py`**
+
+Centralizes application configuration, including audio settings, recording parameters, Whisper.cpp paths, and OpenWakeWord model configuration.
+
+**`responses.py`**
+
+Handles recognized commands and generates the corresponding response text for speech output.
+
+**`wake-word-detection.py`**
+
+Standalone script for testing wake-word detection independently of the complete assistant workflow.
+
+**`voice-detection-working.py`**
+
+Standalone audio and voice activity detection test script.
+
+**`tests/`**
+
+Contains automated tests covering configuration validation and command response handling.
 
 ## Requirements
 
-- Debian-based Linux ARM64 environment (development and testing).
-- Python 3.13 or compatible version.
-- Microphone and speaker.
-- OpenWakeWord with the Hey Jarvis model.
-- Whisper.cpp executable and English model.
-- Speech Dispatcher and eSpeak NG.
-- PipeWire or a compatible audio backend.
+- Debian-based Linux ARM64 environment
+- Python 3.13 or compatible version
+- Microphone and speaker
+- OpenWakeWord and the configured Hey Jarvis model
+- Whisper.cpp executable and English speech recognition model
+- Speech Dispatcher
+- eSpeak NG
+- PipeWire or a compatible Linux audio backend
 
 ## Installation
 
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/umararshad0/jarvis-embedded-linux-voice-assistant.git
 cd jarvis-embedded-linux-voice-assistant
 ```
 
-Create and activate a virtual environment:
+### 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv ~/audio-venv
 source ~/audio-venv/bin/activate
 ```
 
-Install Python dependencies:
+### 3. Install Python Dependencies
 
 ```bash
 pip install numpy scipy sounddevice openwakeword
 ```
 
-Install Linux audio dependencies:
+Install pytest for automated testing:
 
 ```bash
+pip install pytest
+```
+
+### 4. Install Linux Audio Dependencies
+
+```bash
+sudo apt update
 sudo apt install speech-dispatcher speech-dispatcher-espeak-ng pipewire pipewire-pulse wireplumber alsa-utils libportaudio2
 ```
 
-Install and configure Whisper.cpp separately.
+### 5. Configure Whisper.cpp
+
+Install and build Whisper.cpp separately.
+
+Download an appropriate English speech recognition model and configure the executable and model paths in `config.py`.
+
+The Whisper.cpp installation and model files are managed separately from the Python dependencies.
 
 ## Configuration
 
-Edit `config.py` to match your environment.
-
-Important settings:
+Update `config.py` to match the target Linux environment.
 
 | Setting | Description |
 |---|---|
@@ -148,30 +208,54 @@ Important settings:
 | `CAPTURE_RATE` | Audio capture sample rate |
 | `MODEL_RATE` | Wake-word model sample rate |
 | `WHISPER_CLI` | Whisper.cpp executable path |
-| `WHISPER_MODEL` | Whisper model path |
+| `WHISPER_MODEL` | Whisper speech recognition model path |
 | `MODEL_PATH` | OpenWakeWord model path |
 
-The default paths are specific to the development environment. Update them before running the application.
+The default paths are specific to the development environment. Review and update them before running the assistant on another machine.
 
 ## Running the Assistant
 
-Start the application:
+Activate the virtual environment:
+
+```bash
+source ~/audio-venv/bin/activate
+```
+
+Start Jarvis:
 
 ```bash
 python jarvis-assistant.py
 ```
 
-Say "Hey Jarvis" to activate the assistant.
+Once the application starts, say:
 
-Press `Ctrl+C` to stop it.
+```text
+Hey Jarvis
+```
 
-## Running Automated Tests
+The assistant detects the activation phrase, records the command, transcribes the speech, processes the recognized text, and generates a spoken response.
 
-Install pytest:
+Press `Ctrl+C` to stop the application.
+
+## Standalone Audio Tests
+
+The audio components can be tested independently.
+
+Run the wake-word detection script:
 
 ```bash
-pip install pytest
+python wake-word-detection.py
 ```
+
+Run the voice detection script:
+
+```bash
+python voice-detection-working.py
+```
+
+These scripts help isolate audio input and detection behavior when troubleshooting the complete assistant.
+
+## Automated Testing
 
 Run the test suite:
 
@@ -179,31 +263,35 @@ Run the test suite:
 python3 -m pytest tests/ -v
 ```
 
-The automated tests cover configuration validation and command response handling.
+The automated tests cover:
 
-## Standalone Audio Tests
+- Configuration validation
+- Command response handling
 
-Run the standalone scripts:
-
-```bash
-python wake-word-detection.py
-python voice-detection-working.py
-```
+These tests validate the corresponding application modules; they do not replace end-to-end testing with a physical microphone, speaker, and target hardware.
 
 ## Project Status
 
+<badge color="success">VM validation completed</badge> <badge color="warning">Physical hardware validation pending</badge>
+
 The application has been tested in a Debian 13 ARM64 virtual machine using UTM/QEMU.
 
-Implemented and tested components include:
+### Implemented and Tested
 
-- Wake-word detection.
-- Microphone capture and audio processing.
-- Whisper.cpp transcription integration.
-- Speech Dispatcher/eSpeak NG spoken responses.
-- Repeated assistant interaction cycles.
-- Automated configuration and response tests.
+- Local wake-word detection
+- Microphone capture and audio processing
+- Audio resampling
+- Whisper.cpp transcription integration
+- Speech Dispatcher and eSpeak NG spoken responses
+- Repeated assistant interaction cycles
+- Automated configuration tests
+- Automated command response tests
 
-Physical Rockchip RK3562 hardware validation is still pending.
+### Hardware Validation
+
+Physical validation on Rockchip RK3562 hardware is still pending.
+
+The virtual machine results demonstrate operation in the Debian ARM64 software environment, but they do not establish full compatibility or performance on the physical RK3562 platform.
 
 ## Limitations
 
@@ -211,19 +299,28 @@ Physical Rockchip RK3562 hardware validation is still pending.
 - Live weather information and general conversational responses are not implemented.
 - The current Whisper model is English-focused.
 - Microphone device indices depend on the hardware environment.
+- Memory and CPU optimization for the physical target remain to be evaluated.
 - Physical RK3562 compatibility has not yet been confirmed.
 
-## Planned Improvements
+## Future Improvements
 
-- Validate operation on physical Rockchip hardware.
-- Improve wake-word sensitivity.
-- Expand command recognition and responses.
-- Perform longer stability tests.
-- Optimize CPU and memory usage.
-- Add automatic startup support.
+- Validate the application on physical Rockchip RK3562 hardware.
+- Improve wake-word detection sensitivity.
+- Expand command recognition and response handling.
+- Perform extended stability and reliability tests.
+- Optimize CPU and memory consumption.
+- Add automatic application startup support.
+- Improve audio device detection and configuration.
+- Expand language support.
+
+## Project Outcome
+
+Jarvis integrates wake-word detection, audio capture, speech recognition, command processing, and spoken responses into a modular embedded Linux voice assistant.
+
+The project establishes a complete local voice interaction pipeline and provides a foundation for further hardware validation, performance optimization, and additional voice-controlled functionality.
 
 ## Author
 
 **Umar Arshad**
 
-GitHub: https://github.com/umararshad0
+[GitHub](https://github.com/umararshad0)
