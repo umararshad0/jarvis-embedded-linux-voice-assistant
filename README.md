@@ -302,7 +302,7 @@ These tests validate the corresponding application modules; they do not replace 
 
 ## Project Status
 
-![VM validation](https://img.shields.io/badge/VM%20validation-completed-brightgreen) ![Hardware validation](https://img.shields.io/badge/Physical%20hardware%20validation-pending-yellow)
+**VM validation: completed** | **Physical hardware validation: pending**
 
 The application has been tested in a Debian 13 ARM64 virtual machine using UTM/QEMU.
 
