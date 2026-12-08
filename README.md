@@ -84,6 +84,35 @@ flowchart TD
 - Configurable Whisper.cpp executable and model paths.
 - Automated configuration and response tests.
 
+## Screenshots
+
+### Project setup
+| Environment | Project structure |
+|---|---|
+| ![Project environment](screenshots/01-jarvis-project-environment.png) | ![Project structure](screenshots/02-jarvis-project-structure.png) |
+
+### Code
+| Configuration | Core assistant |
+|---|---|
+| ![Configuration](screenshots/03-jarvis-configuration.png) | ![Core assistant](screenshots/04-jarvis-core-assistant.png) |
+
+| Voice detection | Wake-word detection |
+|---|---|
+| ![Voice detection](screenshots/05-jarvis-voice-detection.png) | ![Wake-word detection](screenshots/06-jarvis-wake-word-detection.png) |
+
+| Response engine | Dependency verification |
+|---|---|
+| ![Response engine](screenshots/07-jarvis-response-engine.png) | ![Dependency verification](screenshots/10-jarvis-dependency-verification.png) |
+
+### Testing
+| Automated tests | Test results |
+|---|---|
+| ![Automated tests](screenshots/08-jarvis-automated-tests.png) | ![Test results](screenshots/09-jarvis-test-results.png) |
+
+| Git version control | "Hey Jarvis" command test |
+|---|---|
+| ![Git version control](screenshots/11-jarvis-git-version-control.png) | ![Hey Jarvis command test](screenshots/12-hey-jarvis-command-test.png) |
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -111,6 +140,7 @@ jarvis-embedded-linux-voice-assistant/
 ├── responses.py
 ├── wake-word-detection.py
 ├── voice-detection-working.py
+├── screenshots/
 ├── tests/
 │   ├── test_config.py
 │   └── test_responses.py
@@ -324,32 +354,3 @@ The project establishes a complete local voice interaction pipeline and provides
 **Umar Arshad**
 
 [GitHub](https://github.com/umararshad0)
-
-## Screenshots
-
-### Project setup
-| Environment | Project structure |
-|---|---|
-| ![Project environment](screenshots/01-jarvis-project-environment.png) | ![Project structure](screenshots/02-jarvis-project-structure.png) |
-
-### Code
-| Configuration | Core assistant |
-|---|---|
-| ![Configuration](screenshots/03-jarvis-configuration.png) | ![Core assistant](screenshots/04-jarvis-core-assistant.png) |
-
-| Voice detection | Wake-word detection |
-|---|---|
-| ![Voice detection](screenshots/05-jarvis-voice-detection.png) | ![Wake-word detection](screenshots/06-jarvis-wake-word-detection.png) |
-
-| Response engine | Dependency verification |
-|---|---|
-| ![Response engine](screenshots/07-jarvis-response-engine.png) | ![Dependency verification](screenshots/10-jarvis-dependency-verification.png) |
-
-### Testing
-| Automated tests | Test results |
-|---|---|
-| ![Automated tests](screenshots/08-jarvis-automated-tests.png) | ![Test results](screenshots/09-jarvis-test-results.png) |
-
-| Git version control | "Hey Jarvis" command test |
-|---|---|
-| ![Git version control](screenshots/11-jarvis-git-version-control.png) | ![Hey Jarvis command test](screenshots/12-hey-jarvis-command-test.png) |
