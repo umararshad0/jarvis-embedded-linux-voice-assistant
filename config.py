@@ -24,8 +24,8 @@ WHISPER_CLI = os.environ.get("JARVIS_WHISPER_CLI", "/home/umar/whisper.cpp/build
 WHISPER_MODEL = os.environ.get("JARVIS_WHISPER_MODEL", "/home/umar/whisper.cpp/models/ggml-base.en.bin")
 
 # OpenWakeWord model configuration
-MODEL_PATH = (
+MODEL_PATH = os.environ.get("JARVIS_MODEL_PATH", (
     "/home/umar/audio-venv/lib/python3.13/"
     "site-packages/openwakeword/resources/models/"
     "hey_jarvis_v0.1.onnx"
-)
+))
