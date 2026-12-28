@@ -3,3 +3,10 @@ __pycache__/
 *.backup
 .venv/
 audio-venv/
+
+# Voice recordings
+*.wav
+
+# Local environment files
+.env
+.env.*

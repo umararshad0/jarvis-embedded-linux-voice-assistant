@@ -354,3 +354,7 @@ The project establishes a complete local voice interaction pipeline and provides
 **Umar Arshad**
 
 [GitHub](https://github.com/umararshad0)
+
+## Path overrides
+
+Set `JARVIS_WHISPER_CLI`, `JARVIS_WHISPER_MODEL` or `JARVIS_MODEL_PATH` to use different file locations without editing `config.py`.

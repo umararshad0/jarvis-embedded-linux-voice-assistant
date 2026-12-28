@@ -1,5 +1,7 @@
 """Central configuration for Jarvis Voice Assistant."""
 
+import os
+
 # Audio configuration
 CAPTURE_RATE = 44100
 MODEL_RATE = 16000
@@ -18,12 +20,12 @@ SILENCE_THRESHOLD = 35
 PRE_ROLL_SECONDS = 0.5
 
 # Whisper configuration
-WHISPER_CLI = "/home/umar/whisper.cpp/build/bin/whisper-cli"
-WHISPER_MODEL = "/home/umar/whisper.cpp/models/ggml-base.en.bin"
+WHISPER_CLI = os.environ.get("JARVIS_WHISPER_CLI", "/home/umar/whisper.cpp/build/bin/whisper-cli")
+WHISPER_MODEL = os.environ.get("JARVIS_WHISPER_MODEL", "/home/umar/whisper.cpp/models/ggml-base.en.bin")
 
 # OpenWakeWord model configuration
-MODEL_PATH = (
+MODEL_PATH = os.environ.get("JARVIS_MODEL_PATH", (
     "/home/umar/audio-venv/lib/python3.13/"
     "site-packages/openwakeword/resources/models/"
     "hey_jarvis_v0.1.onnx"
-)
+))
