@@ -21,7 +21,7 @@ PRE_ROLL_SECONDS = 0.5
 
 # Whisper configuration
 WHISPER_CLI = os.environ.get("JARVIS_WHISPER_CLI", "/home/umar/whisper.cpp/build/bin/whisper-cli")
-WHISPER_MODEL = "/home/umar/whisper.cpp/models/ggml-base.en.bin"
+WHISPER_MODEL = os.environ.get("JARVIS_WHISPER_MODEL", "/home/umar/whisper.cpp/models/ggml-base.en.bin")
 
 # OpenWakeWord model configuration
 MODEL_PATH = (
