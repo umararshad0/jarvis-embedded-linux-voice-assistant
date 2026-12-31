@@ -1,0 +1,23 @@
+
+[Unit]
+Description=Jarvis Embedded Linux Voice Assistant
+After=pipewire.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/jarvis-embedded-linux-voice-assistant
+
+ExecStart=%h/audio-venv/bin/python %h/jarvis-embedded-linux-voice-assistant/jarvis-assistant.py
+
+Environment=PYTHONUNBUFFERED=1
+Environment=JARVIS_WHISPER_CLI=%h/whisper.cpp/build/bin/whisper-cli
+Environment=JARVIS_WHISPER_MODEL=%h/whisper.cpp/models/ggml-base.en.bin
+Environment=JARVIS_MODEL_PATH=%h/audio-venv/lib/python3.13/site-packages/openwakeword/resources/models/hey_jarvis_v0.1.onnx
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+

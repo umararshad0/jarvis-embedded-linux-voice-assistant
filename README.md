@@ -300,6 +300,90 @@ The automated tests cover:
 
 These tests validate the corresponding application modules; they do not replace end-to-end testing with a physical microphone, speaker, and target hardware.
 
+## Automatic Startup with systemd
+
+Jarvis supports automatic startup through a systemd user service on Debian-based Linux systems.
+
+### Install the service
+
+Make sure the project and Python virtual environment are installed in the expected locations:
+
+- Project: `~/jarvis-embedded-linux-voice-assistant`
+- Virtual environment: `~/audio-venv`
+
+Create the systemd user service directory:
+
+```bash
+mkdir -p ~/.config/systemd/user
+```
+
+Copy the service file:
+
+```bash
+cp systemd/jarvis.service ~/.config/systemd/user/
+```
+
+Reload the systemd user manager:
+
+```bash
+systemctl --user daemon-reload
+```
+
+Enable and start Jarvis:
+
+```bash
+systemctl --user enable --now jarvis.service
+```
+
+### Manage the service
+
+Check service status:
+
+```bash
+systemctl --user status jarvis.service
+```
+
+Stop Jarvis:
+
+```bash
+systemctl --user stop jarvis.service
+```
+
+Restart Jarvis:
+
+```bash
+systemctl --user restart jarvis.service
+```
+
+Disable automatic startup:
+
+```bash
+systemctl --user disable jarvis.service
+```
+
+View application logs:
+
+```bash
+journalctl --user -u jarvis.service -f
+```
+
+### Start automatically after system boot
+
+To allow the user service manager to start without an interactive login, enable lingering:
+
+```bash
+sudo loginctl enable-linger "$USER"
+```
+
+### Notes
+
+- The service runs under the normal Linux user account to support user-session audio access.
+- PipeWire, the microphone, and the speaker must be available for audio operation.
+- Whisper.cpp and OpenWakeWord model paths are configured through environment variables in the service file.
+- Audio device configuration may need adjustment for different hardware.
+- Automatic startup must be validated on the target Rockchip RK3562 device before it can be considered hardware-tested.
+
+
 ## Project Status
 
 **VM validation: completed** | **Physical hardware validation: pending**
